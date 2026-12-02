@@ -52,7 +52,7 @@ $('openFrames').onclick=async()=>{
     const frames=structuredClone(savedFrames(rec)||defaultFrames(c,rec)),words=Object.fromEntries(keys.map(k=>[k,rec[k]]));
     session={c,rec,size:sizes[rec.size],base,frames,words,selected:frames[0]?.id,history:[]};
     frameCanvas.width=base.width;frameCanvas.height=base.height;
-    $('frameHeading').textContent=c+'班　編輯文字框';
+    $('frameHeading').textContent=boardName(c)+'　編輯文字框';
     frameDialog.showModal();controls();
   }catch(err){console.error(err);$('artStatus').textContent='未能載入題牌，請重新開啟編輯器。'}
   finally{openingEditor=false}

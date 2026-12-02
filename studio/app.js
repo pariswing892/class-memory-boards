@@ -18,7 +18,7 @@ const icons = {
 function icon(name){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>'}
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
 const grades=['一','二','三','四','五','六'];
-const classes=grades.flatMap((_,i)=>Array.from('ABCD',s=>(i+1)+s));
+const classes=grades.flatMap((_,i)=>Array.from(i===0?'ABCDG':'ABCD',s=>(i+1)+s));
 
 const keys=['classTitle','title','subtitle','opening','lesson','group','activity','growth','art'];
 const labels=['班名標題','主標題','木牌副標題','第一分區','第二分區','第三分區','第四分區','第五分區','第六分區'];
@@ -48,6 +48,8 @@ const prefix='school-memory-board-frames-v1.';
 function storedSetting(k){return localStorage.getItem(prefix+k) ?? localStorage.getItem('school-memory-board-blank-v1.'+k)}
 let active='4B';
 try{const c=storedSetting('active');if(classes.includes(c))active=c}catch{}
+const requestedBoard=new URLSearchParams(location.search).get('board');
+if(classes.includes(requestedBoard))active=requestedBoard;
 const previousMottos=['認識新同學・走進新課室・記下我的第一次', '聆聽你的故事・伸出我的手・一起完成小任務', '走到樹下・細看葉脈・把校園的發現畫下來', '翻開一本書・遇見新角色・寫下自己的故事', '畫出構想・動手試驗・把靈感變成作品', '回望六年足跡・感謝同行的人・帶着夢想出發'];
 function record(c){
   if(cache.has(c))return cache.get(c);
@@ -82,11 +84,11 @@ function classNav(){
     const n=i+1, section=document.createElement('div');section.className='grade-block';
     const g=document.createElement('button');g.className='grade';g.setAttribute('aria-expanded',openGrade===n);g.innerHTML='<span class="grade-icon">'+n+'</span>'+zh+'年級<small class="grade-theme">'+gradeThemes[i].name+'</small><span class="chev">⌄</span>';
     g.onclick=()=>{openGrade=openGrade===n?0:n;classNav()};section.append(g);
-    if(openGrade===n){const group=document.createElement('div');group.className='class-list';classes.filter(c=>+c[0]===n).forEach(c=>{const b=document.createElement('button');b.className='class-btn';b.textContent=c;const storyLabel=document.createElement('small');storyLabel.textContent=classStories[c].name;b.append(storyLabel);b.title=c+'班 · '+classStories[c].name;b.setAttribute('aria-pressed',c===active);b.onclick=()=>selectClass(c);group.append(b)});section.append(group)}
+    if(openGrade===n){const group=document.createElement('div');group.className='class-list';classes.filter(c=>+c[0]===n).forEach(c=>{const b=document.createElement('button');b.className='class-btn';b.textContent=c===gradeWide?'小一全級':c;const storyLabel=document.createElement('small');storyLabel.textContent=classStories[c].name;b.append(storyLabel);b.title=boardName(c)+' · '+classStories[c].name;b.setAttribute('aria-pressed',c===active);b.onclick=()=>selectClass(c);group.append(b)});section.append(group)}
     $('grades').append(section)
   });
 }
-for(const c of classes)$('mobileClass').add(new Option(c+' 班 · '+classStories[c].name,c));
+for(const c of classes)$('mobileClass').add(new Option(boardName(c)+' · '+classStories[c].name,c));
 function selectClass(c){if(!classes.includes(c))return;active=c;openGrade=+c[0];try{localStorage.setItem(prefix+'active',c)}catch{}sync()}
 $('mobileClass').onchange=e=>selectClass(e.target.value);
 let previewRevision=0;
@@ -105,14 +107,18 @@ async function drawPreview(){
     $('artStatus').textContent='';
   }catch{if(revision===previewRevision)$('artStatus').textContent='插畫載入失敗，請重新選擇班別再試。'}
 }
-function sync(){const rec=record(active);const s=sizes[rec.size];classNav();$('themeName').textContent=themeFor(active).name;$('mobileClass').value=active;$('classHead').textContent=active;$('widthTag').textContent=s.w+' cm';$('heightTag').textContent=s.h+' cm';$('previewSize').textContent=(measuredSizes[active]===rec.size?'已量度':!measuredSizes[active]?'尺寸待量度':s.name)+'　·　'+s.w+' × '+s.h+' cm';$('board').ariaLabel=active+' 班 '+s.w+' × '+s.h+' 厘米壁報板';$('sizes').replaceChildren();
-  for(const mode of sizeOptions(active)){const opt=sizes[mode];const b=document.createElement('button');b.className='size-choice';b.innerHTML='<span class="sample '+opt.art+'"></span><span><strong>'+(active[0]==='1'&&mode==='compact'?(measuredSizes[active]===mode?'本班及小一全級':'小一全級規格'):measuredSizes[active]===mode?'本班實測':opt.name)+'</strong><small>'+opt.w+' × '+opt.h+' cm</small></span>';b.setAttribute('aria-pressed',rec.size===mode);b.onclick=()=>{rec.size=mode;persist();sync()};$('sizes').append(b)}
-  $('editionHeading').textContent=active+'班 · '+classStories[active].name;
+function sync(){const rec=record(active);const s=sizes[rec.size];classNav();$('themeName').textContent=themeFor(active).name;$('mobileClass').value=active;$('classHead').textContent=boardName(active);$('widthTag').textContent=s.w+' cm';$('heightTag').textContent=s.h+' cm';$('previewSize').textContent=(active===gradeWide?'指定尺寸':measuredSizes[active]===rec.size?'已量度':!measuredSizes[active]?'尺寸待量度':s.name)+'　·　'+s.w+' × '+s.h+' cm';$('board').ariaLabel=boardName(active)+' '+s.w+' × '+s.h+' 厘米壁報板';$('sizes').replaceChildren();
+  for(const mode of sizeOptions(active)){const opt=sizes[mode];const b=document.createElement('button');b.className='size-choice';b.innerHTML='<span class="sample '+opt.art+'"></span><span><strong>'+(active===gradeWide?'小一全級指定尺寸':active[0]==='1'&&mode==='compact'?(measuredSizes[active]===mode?'本班及小一全級':'小一全級規格'):measuredSizes[active]===mode?'本班實測':opt.name)+'</strong><small>'+opt.w+' × '+opt.h+' cm</small></span>';b.setAttribute('aria-pressed',rec.size===mode);b.onclick=()=>{rec.size=mode;persist();sync()};$('sizes').append(b)}
+  $('editionHeading').textContent=boardName(active)+' · '+classStories[active].name;
   $('editionHint').textContent=(active[0]==='6'?'Sustainable Development Goals　·　':'')+uniforms[Number(active[0])-1]+'　·　'+(rec.stock==='mixed'?'整張 A4、A5 張貼位':'整張 A5 張貼位');
-  if(usesReferenceLayout(rec)){
+  if(active===gradeWide){
+    const stock=checkedBoards[active].stock;
+    $('frameInfo').textContent=stock.filter(r=>r[2]===29.7).length+' 個橫向 A4 框 · '+stock.filter(r=>r[2]===21).length+' 個橫向 A5 框';
+  }else if(usesReferenceLayout(rec)){
     const {counts}=referenceLayout(active,rec.size,rec.stock);
     $('frameInfo').textContent=(counts.A4?counts.A4+' 個 A4 框 · ':'')+counts.A5+' 個 A5 框';
   }else $('frameInfo').textContent='15 個 A5 橫相框 · 6 個 A5 直向佳作框';
+  $('mountOptions').hidden=active===gradeWide;
   choiceButtons('stockChoices','stock',editions,rec);
   choiceButtons('frameChoices','frame',frameStyles,rec);
   if(!registered(active,rec))$('previewSize').textContent+='　・　替代版面待核對';
@@ -136,12 +142,12 @@ $('expand').onclick=async()=>{
   try{
     await prepareBoard(c,rec.size,rec);
     if(c!==active||rec.size!==record(active).size||rec.stock!==record(active).stock)return;
-    $('zoomLabel').textContent=c+' 班　'+s.w+' × '+s.h+' cm';
+    $('zoomLabel').textContent=boardName(c)+'　'+s.w+' × '+s.h+' cm';
     render($('large'),c,record(c),3200);
     if(!$('zoom').open)$('zoom').showModal();
   }catch{$('artStatus').textContent='插畫載入失敗，請重新選擇班別再試。'}
 };
-$('export').onclick=()=>{const s=sizes[record(active).size];$('exportInfo').textContent=active+' 班　·　'+s.w+' × '+s.h+' 厘米　·　'+editionName(record(active));$('exportStatus').textContent='';$('output').showModal()};
+$('export').onclick=()=>{const s=sizes[record(active).size];$('exportInfo').textContent=boardName(active)+'　·　'+s.w+' × '+s.h+' 厘米　·　'+editionName(record(active));$('exportStatus').textContent='';$('output').showModal()};
 document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
 const asBlob=(canvas,type,quality)=>new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('圖檔製作失敗')),type,quality));
 function pngWithResolution(bytes,dpi){
@@ -180,7 +186,7 @@ function renderProof(canvas,c,rec,width){
   art.width=art.height=1;
   ctx.fillStyle='#284a39';
   ctx.font='700 6.2px BoardKai,serif';
-  ctx.fillText(c+' 班　·　'+themeFor(c).name+'　·　'+classStories[c].name,12,18);
+  ctx.fillText(boardName(c)+'　·　'+themeFor(c).name+'　·　'+classStories[c].name,12,18);
   ctx.textAlign='right';
   ctx.font='4px BoardKai,serif';
   ctx.fillText('原板 '+size.w+' × '+size.h+' 厘米',408,18);
@@ -243,7 +249,7 @@ async function download(format,isProof=false,status=isProof?$('proofStatus'):$('
       const filename=checkedBoards[c].print;
       const href=location.protocol==='file:'?URL.createObjectURL(await localPrintMaster(c)):'../'+c+'/'+filename+'?v=8';
       offerDownload(href,filename);
-      status.textContent='已送出 '+c+' 班印刷 PDF 下載。印刷時請選「實際大小（100%）」。';return;
+      status.textContent='已送出 '+boardName(c)+'印刷 PDF 下載。印刷時請選「實際大小（100%）」。';return;
     }
     await prepareBoard(c,rec.size,rec);
     const width=Math.round(paper.w/2.54*dpi);
@@ -252,9 +258,9 @@ async function download(format,isProof=false,status=isProof?$('proofStatus'):$('
     const source=await asBlob(canvas,format==='pdf'?'image/jpeg':'image/png',.97);
     const data=new Uint8Array(await source.arrayBuffer());
     const out=format==='pdf'?pdf(data,canvas,paper):pngWithResolution(data,dpi);
-    const filename=c+'班壁報板-'+boardSize.w+'x'+boardSize.h+'cm-'+editionName(rec)+(isProof?'-A3預覽':'')+'.'+format;
+    const filename=boardName(c)+'壁報板-'+boardSize.w+'x'+boardSize.h+'cm-'+editionName(rec)+(isProof?'-A3預覽':'')+'.'+format;
     offerDownload(URL.createObjectURL(out),filename);
-    status.textContent=!isProof && format==='pdf'?'已送出 '+c+' 班印刷 PDF 下載。印刷時請選「實際大小（100%）」。':'檔案已準備好下載。';
+    status.textContent=!isProof && format==='pdf'?'已送出 '+boardName(c)+'印刷 PDF 下載。印刷時請選「實際大小（100%）」。':'檔案已準備好下載。';
   }catch{status.textContent='未能製作檔案，請重新開啟網頁再試。'}
   finally{canvas.width=canvas.height=1;buttons.forEach(button=>button.disabled=false)}
 }

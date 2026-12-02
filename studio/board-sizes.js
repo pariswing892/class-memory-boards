@@ -15,5 +15,5 @@ const measuredSizes={
  '3C':'wide','5D':'wide','1D':'wide','3A':'m147','2D':'m174','1A':'m116','1C':'compact',
  '1B':'m190','2C':'m224'
 };
-function sizeOptions(c){return [...new Set([measuredSizes[c],'wide','compact'].filter(Boolean))]}
+function sizeOptions(c){if(c===gradeWide)return ['compact'];return [...new Set([measuredSizes[c],'wide','compact'].filter(Boolean))]}
 function usesReferenceLayout(rec){return rec.stock==='mixed'||!['wide','compact'].includes(rec.size)}

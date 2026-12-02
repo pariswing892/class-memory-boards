@@ -3,13 +3,15 @@ for (const k of Object.keys(phaseFour.names)) classStories[k].name=phaseFour.nam
 function updateEditionLinks(c){
   const nav=document.getElementById('proofLinks');
   const label=document.createElement('strong');
-  label.textContent=c+'班原稿審閱檔案';
+  label.textContent=boardName(c)+'原稿審閱檔案';
   nav.replaceChildren(label);
   const links=[['完整壁報',checkedBoards[c].print],['無框場景',c+'-無字無框場景.jpg'],['新舊對照',c+'-上版與新版比較.jpg'],['貼滿作品',c+'-B-貼滿模擬作品.jpg'],['人物及道具',c+'-C-保護區.jpg'],['紙張尺寸',c+'-D-張貼淨位尺寸.jpg'],['本班 A3 冊',c+'-空白題牌A3審閱冊.pdf']];
-  for(const [text,filename] of links){
+  for(let [text,filename] of links){
+    if(c===gradeWide && text==='新舊對照')continue;
+    if(c===gradeWide && text==='本班 A3 冊'){text='全級 A3 冊';filename='小一全級-A3審閱冊.pdf'}
     const a=document.createElement('a');a.textContent=text;a.href='../'+c+'/'+filename;a.target='_blank';a.rel='noopener';nav.append(a);
   }
-  const report=document.createElement('a');report.textContent='全校空白題牌總覽';report.href='../全校24班空白題牌-A3總覽.pdf';report.target='_blank';report.rel='noopener';nav.append(report);
+  const report=document.createElement('a');report.textContent='全校空白題牌總覽';report.href='../全校壁報及小一全級板-A3總覽.pdf';report.target='_blank';report.rel='noopener';nav.append(report);
 }
 const basePrepare=prepareBoard,baseRender=render,baseMount=cartoonMount,baseSticker=sceneSticker;
 let paintingClass='';
