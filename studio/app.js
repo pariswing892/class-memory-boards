@@ -74,6 +74,11 @@ function record(c){
     if(Object.hasOwn(frameStyles,stored?.frame) && (stored.version>=6 || stored.frame!==gradeFrame[Number(c[0])-1]))current.frame=stored.frame;
     if(stored?.version>=5 && Object.hasOwn(editions,stored.stock))current.stock=stored.stock;
   }catch{}
+  if(c===gradeWide){
+    let revision;
+    try{revision=JSON.parse(storedSetting(c)||'{}').gradeLayoutRevision}catch{}
+    updateGradeFrameLayout(current,revision);
+  }
   cache.set(c,current);return current;
 }
 function persist(){try{localStorage.setItem(prefix+active,JSON.stringify(record(active)));$('save').innerHTML='<i>'+icon('checkcircle')+'</i> 已儲存在此裝置'}catch{$('save').textContent='僅保留於目前分頁'}}
@@ -212,7 +217,7 @@ $('a3Open').onclick=async()=>{
 function localPrintMaster(c){
   return new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    script.src='print-masters/'+c+'.js';
+    script.src='print-masters/'+c+'.js'+(c===gradeWide?'?v=2':'');
     script.onload=()=>{
       try{
         const binary=atob(script.dataset.pdf);
@@ -247,7 +252,7 @@ async function download(format,isProof=false,status=isProof?$('proofStatus'):$('
   try{
     if(!isProof && format==='pdf' && pristine(c,rec) && !savedFrames(rec)){
       const filename=checkedBoards[c].print;
-      const href=location.protocol==='file:'?URL.createObjectURL(await localPrintMaster(c)):'../'+c+'/'+filename+'?v=8';
+      const href=location.protocol==='file:'?URL.createObjectURL(await localPrintMaster(c)):'../'+c+'/'+filename+(c===gradeWide?'?v=2':'?v=8');
       offerDownload(href,filename);
       status.textContent='已送出 '+boardName(c)+'印刷 PDF 下載。印刷時請選「實際大小（100%）」。';return;
     }
