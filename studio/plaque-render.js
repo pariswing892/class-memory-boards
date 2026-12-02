@@ -75,7 +75,7 @@ function paintFrame(ctx,c,rec,frame){
     if(part.stroke){ctx.strokeStyle=part.stroke;ctx.lineWidth=part.weight;ctx.stroke(p)}
   }
   if(frame.custom){
-    const dark=frame.template==='classTitle',ink=dark?'#fff5dc':checkedBoards[c].labels.subtitle[0][4];
+    const dark=frame.template==='classTitle',ink=dark?checkedBoards[c].labels.title[0][4]:checkedBoards[c].labels.subtitle[0][4];
     const radius=Math.min(oh*.31,ow*.095);
     for(const dir of [-1,1]){
       ctx.save();ctx.translate(ox+ow/2+dir*(ow*.5-radius*1.65),oy+oh/2);

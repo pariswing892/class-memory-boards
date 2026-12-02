@@ -62,7 +62,7 @@ function titleCartouche(ctx,layout,tones){
   const top=Math.min(classBox[1]-classBox[3]/2,titleBox[1]-titleBox[3]/2);
   const bottom=Math.max(classBox[1]+classBox[3]/2,titleBox[1]+titleBox[3]/2);
   const x=base.x+(left-12)*ux,y=base.y+(top-9)*uy,w=(right-left+24)*ux,h=(bottom-top+17)*uy;
-  const palette=[tones.tab,tones.line];
+  const palette=[paleHeaderTint(tones.tab),tones.line];
   if(!collectBox('classTitle',box(x,y-.12,w,h+.24)))cloudLabel(ctx,box(x,y-.12,w,h+.24),palette);
   const [qx,qy,qw,qh]=quote;
   if(!collectBox('subtitle',box(base.x+(qx-qw/2-8)*ux,base.y+(qy-qh*.65)*uy,(qw+16)*ux,qh*1.35*uy)))rounded(ctx,base.x+(qx-qw/2-8)*ux,base.y+(qy-qh*.65)*uy,(qw+16)*ux,qh*1.35*uy,qh*.5*uy,'#fff7e9ee',tones.line,.105);

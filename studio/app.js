@@ -241,7 +241,7 @@ async function download(format,isProof=false,status=isProof?$('proofStatus'):$('
   try{
     if(!isProof && format==='pdf' && pristine(c,rec) && !savedFrames(rec)){
       const filename=checkedBoards[c].print;
-      const href=location.protocol==='file:'?URL.createObjectURL(await localPrintMaster(c)):'../'+c+'/'+filename;
+      const href=location.protocol==='file:'?URL.createObjectURL(await localPrintMaster(c)):'../'+c+'/'+filename+'?v=8';
       offerDownload(href,filename);
       status.textContent='已送出 '+c+' 班印刷 PDF 下載。印刷時請選「實際大小（100%）」。';return;
     }

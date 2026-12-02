@@ -7,7 +7,7 @@ function loadAsset(key){
   if(boardLoads.has(key))return boardLoads.get(key);
   const task=new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    script.src='artwork/'+key+'.js';
+    script.src='artwork/'+key+'.js'+(key.startsWith('board-')?'?v=8':'');
     script.onload=async()=>{
       try{
         const decoded=async src=>{const img=new Image();img.src=src;await img.decode();return img};
@@ -57,7 +57,7 @@ function header(ctx,b,rec,t,grade,externalQuote){
     if(!externalQuote)collectBox('subtitle',box(x+w*.08,y+h*.73,w*.84,h*.23));
     return;
   }
-  cloudLabel(ctx,b,[t.tab,t.line]);
+  cloudLabel(ctx,b,[paleHeaderTint(t.tab),t.line]);
   textFit(ctx,rec.classTitle,x+w/2,y+h*.17+classH*.32,classW-.9,classH*.75,ink);
   textFit(ctx,rec.title,x+w/2,y+h*(externalQuote?.61:.49),w*.85,Math.min(8.5,h*.43),lighterPlaqueInk(ink));
   if(!externalQuote){
@@ -139,4 +139,11 @@ function lighterPlaqueInk(ink){
   if(!rgb)return ink;
   const values=rgb[1].match(/../g).map(channel=>Math.round(parseInt(channel,16)*.88+255*.12));
   return 'rgb('+values.join(',')+')';
+}
+
+function paleHeaderTint(colour){
+  const hex=colour.match(/^#([0-9a-f]{6})$/i);
+  if(!hex)return colour;
+  const rgb=hex[1].match(/../g).map(channel=>Math.round(parseInt(channel,16)*.80+255*.20));
+  return 'rgb('+rgb.join(',')+')';
 }
