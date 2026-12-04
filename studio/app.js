@@ -39,7 +39,7 @@ function defaults(c){
   const theme=themeFor(c),design=classStories[c];
   const result={version:8,size:measuredSizes[c]||'wide',stock:'mixed',frame:design.frame,classTitle:c+'班・'+design.name,title:theme.name,subtitle:design.motto};
   sectionKeys.forEach((key,i)=>result[key]=design.sections[i]);
-  if(c==='3B')result.boardRevision='205x200';
+  if(c==='3B'){result.boardRevision='205x200';result.sceneRevision='courtyard'}
   return Object.assign(result,checkedBoards[c].rec);
 }
 const uniforms=['夏季校服','冬季校服','夏季運動服','冬季校服','冬季運動服','夏季校服'];
@@ -70,6 +70,17 @@ function record(c){
     if(stored?.frameLayouts && typeof stored.frameLayouts==='object')current.frameLayouts=stored.frameLayouts;
     for(const key of keys){
       if(typeof stored?.[key]==='string' && stored[key]!==previous[key])current[key]=stored[key];
+    }
+    if(c==='3B' && stored.boardRevision==='205x200' && stored.sceneRevision!=='courtyard'){
+      const id=layoutId(current),frames=current.frameLayouts?.[id];
+      if(Array.isArray(frames)){
+        const original=structuredClone(frames);
+        for(const f of frames){
+          if(!f.custom && f.id==='classTitle'){f.x-=74;f.y-=1.9}
+          if(!f.custom && f.id==='subtitle'){f.x-=74;f.y-=2.9}
+        }
+        current.frameLayouts={...current.frameLayouts,[id+'/platform']:original,[id]:frames};
+      }
     }
     const previous3B=c==='3B' && stored.boardRevision!=='205x200';
     if(!previous3B && sizeOptions(c).includes(stored?.size) && (stored.version>=7 || !measuredSizes[c]))current.size=stored.size;

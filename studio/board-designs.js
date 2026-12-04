@@ -7,7 +7,7 @@ function loadAsset(key){
   if(boardLoads.has(key))return boardLoads.get(key);
   const task=new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    const assetName=['board-3B','unplated-3B'].includes(key)?'square-'+key:key;
+    const assetName=['board-3B','unplated-3B'].includes(key)?'court-'+key:key;
     script.src='artwork/'+assetName+'.js'+(key.endsWith('-1G')?'?v=2':key.startsWith('board-')?'?v=8':'');
     script.onload=async()=>{
       try{
