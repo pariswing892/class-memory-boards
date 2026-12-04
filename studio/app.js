@@ -39,6 +39,7 @@ function defaults(c){
   const theme=themeFor(c),design=classStories[c];
   const result={version:8,size:measuredSizes[c]||'wide',stock:'mixed',frame:design.frame,classTitle:c+'班・'+design.name,title:theme.name,subtitle:design.motto};
   sectionKeys.forEach((key,i)=>result[key]=design.sections[i]);
+  if(c==='3B')result.boardRevision='205x200';
   return Object.assign(result,checkedBoards[c].rec);
 }
 const uniforms=['夏季校服','冬季校服','夏季運動服','冬季校服','冬季運動服','夏季校服'];
@@ -70,9 +71,10 @@ function record(c){
     for(const key of keys){
       if(typeof stored?.[key]==='string' && stored[key]!==previous[key])current[key]=stored[key];
     }
-    if(sizeOptions(c).includes(stored?.size) && (stored.version>=7 || !measuredSizes[c]))current.size=stored.size;
-    if(Object.hasOwn(frameStyles,stored?.frame) && (stored.version>=6 || stored.frame!==gradeFrame[Number(c[0])-1]))current.frame=stored.frame;
-    if(stored?.version>=5 && Object.hasOwn(editions,stored.stock))current.stock=stored.stock;
+    const previous3B=c==='3B' && stored.boardRevision!=='205x200';
+    if(!previous3B && sizeOptions(c).includes(stored?.size) && (stored.version>=7 || !measuredSizes[c]))current.size=stored.size;
+    if(!previous3B && Object.hasOwn(frameStyles,stored?.frame) && (stored.version>=6 || stored.frame!==gradeFrame[Number(c[0])-1]))current.frame=stored.frame;
+    if(!previous3B && stored?.version>=5 && Object.hasOwn(editions,stored.stock))current.stock=stored.stock;
   }catch{}
   if(c===gradeWide){
     let revision;
@@ -112,13 +114,15 @@ async function drawPreview(){
     $('artStatus').textContent='';
   }catch{if(revision===previewRevision)$('artStatus').textContent='插畫載入失敗，請重新選擇班別再試。'}
 }
-function sync(){const rec=record(active);const s=sizes[rec.size];classNav();$('themeName').textContent=themeFor(active).name;$('mobileClass').value=active;$('classHead').textContent=boardName(active);$('widthTag').textContent=s.w+' cm';$('heightTag').textContent=s.h+' cm';$('previewSize').textContent=(active===gradeWide?'指定尺寸':measuredSizes[active]===rec.size?'已量度':!measuredSizes[active]?'尺寸待量度':s.name)+'　·　'+s.w+' × '+s.h+' cm';$('board').ariaLabel=boardName(active)+' '+s.w+' × '+s.h+' 厘米壁報板';$('sizes').replaceChildren();
-  for(const mode of sizeOptions(active)){const opt=sizes[mode];const b=document.createElement('button');b.className='size-choice';b.innerHTML='<span class="sample '+opt.art+'"></span><span><strong>'+(active===gradeWide?'小一全級指定尺寸':active[0]==='1'&&mode==='compact'?(measuredSizes[active]===mode?'本班及小一全級':'小一全級規格'):measuredSizes[active]===mode?'本班實測':opt.name)+'</strong><small>'+opt.w+' × '+opt.h+' cm</small></span>';b.setAttribute('aria-pressed',rec.size===mode);b.onclick=()=>{rec.size=mode;persist();sync()};$('sizes').append(b)}
+function sync(){const rec=record(active);const s=sizes[rec.size];classNav();$('themeName').textContent=themeFor(active).name;$('mobileClass').value=active;$('classHead').textContent=boardName(active);$('widthTag').textContent=s.w+' cm';$('heightTag').textContent=s.h+' cm';$('previewSize').textContent=(active===gradeWide?'指定尺寸':active==='3B'&&rec.size==='m205x200'?'已確認尺寸':measuredSizes[active]===rec.size?'已量度':!measuredSizes[active]?'尺寸待量度':s.name)+'　·　'+s.w+' × '+s.h+' cm';$('board').ariaLabel=boardName(active)+' '+s.w+' × '+s.h+' 厘米壁報板';$('sizes').replaceChildren();
+  for(const mode of sizeOptions(active)){const opt=sizes[mode];const b=document.createElement('button');b.className='size-choice';b.innerHTML='<span class="sample '+opt.art+'"></span><span><strong>'+(active===gradeWide?'小一全級指定尺寸':active==='3B'&&mode==='m205x200'?'3B 指定尺寸':active[0]==='1'&&mode==='compact'?(measuredSizes[active]===mode?'本班及小一全級':'小一全級規格'):measuredSizes[active]===mode?'本班實測':opt.name)+'</strong><small>'+opt.w+' × '+opt.h+' cm</small></span>';b.setAttribute('aria-pressed',rec.size===mode);b.onclick=()=>{rec.size=mode;persist();sync()};$('sizes').append(b)}
   $('editionHeading').textContent=boardName(active)+' · '+classStories[active].name;
   $('editionHint').textContent=(active[0]==='6'?'Sustainable Development Goals　·　':'')+uniforms[Number(active[0])-1]+'　·　'+(rec.stock==='mixed'?'整張 A4、A5 張貼位':'整張 A5 張貼位');
   if(active===gradeWide){
     const stock=checkedBoards[active].stock;
     $('frameInfo').textContent=stock.filter(r=>r[2]===29.7).length+' 個橫向 A4 框 · '+stock.filter(r=>r[2]===21).length+' 個橫向 A5 框';
+  }else if(active==='3B'&&registered(active,rec)){
+    $('frameInfo').textContent='4 個直向 A4 框 · 8 個橫向 A5 框 · 3 個直向 A5 框';
   }else if(usesReferenceLayout(rec)){
     const {counts}=referenceLayout(active,rec.size,rec.stock);
     $('frameInfo').textContent=(counts.A4?counts.A4+' 個 A4 框 · ':'')+counts.A5+' 個 A5 框';
@@ -183,11 +187,11 @@ function renderProof(canvas,c,rec,width){
   ctx.fillStyle='white';
   ctx.fillRect(0,0,420,297);
   const art=document.createElement('canvas');
-  const boardWidth=396;
+  const boardWidth=Math.min(396,240*size.w/size.h);
   render(art,c,rec,Math.round(boardWidth*unit));
   const boardHeight=boardWidth*size.h/size.w;
   const y=(297-boardHeight)/2;
-  ctx.drawImage(art,12,y,boardWidth,boardHeight);
+  ctx.drawImage(art,(420-boardWidth)/2,y,boardWidth,boardHeight);
   art.width=art.height=1;
   ctx.fillStyle='#284a39';
   ctx.font='700 6.2px BoardKai,serif';
