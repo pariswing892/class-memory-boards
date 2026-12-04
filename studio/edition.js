@@ -11,9 +11,9 @@ function updateEditionLinks(c){
   for(let [i,[text,filename]] of links.entries()){
     if(squareFiles)filename=squareFiles[fileKeys[i]];
     if(c===gradeWide && text==='本班 A3 冊'){text='全級 A3 冊';filename='小一全級-A3審閱冊.pdf'}
-    const a=document.createElement('a');a.textContent=text;a.href='../'+c+'/'+filename+(c===gradeWide?'?v=2':'');a.target='_blank';a.rel='noopener';nav.append(a);
+    const a=document.createElement('a');a.textContent=text;a.href='../'+c+'/'+filename+(c==='3B'?'?v=kit':c===gradeWide?'?v=2':'');a.target='_blank';a.rel='noopener';nav.append(a);
   }
-  const report=document.createElement('a');report.textContent='全校空白題牌總覽';report.href='../全校壁報及小一全級板-3B院落版-A3總覽.pdf';report.target='_blank';report.rel='noopener';nav.append(report);
+  const report=document.createElement('a');report.textContent='全校空白題牌總覽';report.href='../全校壁報及小一全級板-3B院落版-A3總覽.pdf?v=kit';report.target='_blank';report.rel='noopener';nav.append(report);
 }
 const basePrepare=prepareBoard,baseRender=render,baseMount=cartoonMount,baseSticker=sceneSticker;
 let paintingClass='';

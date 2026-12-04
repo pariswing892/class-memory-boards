@@ -232,7 +232,7 @@ $('a3Open').onclick=async()=>{
 function localPrintMaster(c){
   return new Promise((resolve,reject)=>{
     const script=document.createElement('script');
-    script.src='print-masters/'+c+'.js'+(c===gradeWide?'?v=2':'');
+    script.src='print-masters/'+c+'.js'+(c==='3B'?'?v=kit':c===gradeWide?'?v=2':'');
     script.onload=()=>{
       try{
         const binary=atob(script.dataset.pdf);
